@@ -1,0 +1,159 @@
+<!-- Product Card: Encased in #FAF5FF with hairline #E9D5FF border and 16px (1rem) radius -->
+@let item = product();
+<article
+  class="bg-cream border border-muted-border rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between shadow-wool hover:shadow-wool-hover transition-all duration-300 h-full group"
+>
+  <div>
+    <!-- Aspect Ratio 4:5 Image Container with 12px (0.75rem) rounded corners & Hover/Tap Macro Stitch Transition -->
+    <div
+      class="relative aspect-4/5 rounded-xl overflow-hidden bg-vanilla border border-muted-border mb-3.5 sm:mb-4 cursor-pointer"
+      (mouseenter)="store.setProductMacroHover(item.id, true)"
+      (mouseleave)="store.setProductMacroHover(item.id, false)"
+      (click)="store.openQuickView(item)"
+    >
+      <!-- Main Garment Image -->
+      <img
+        [src]="item.imageMain"
+        [alt]="item.name"
+        loading="lazy"
+        class="w-full h-full object-cover transition-opacity duration-500"
+        [class.opacity-0]="store.isMacroActive(item.id)"
+      />
+
+      <!-- Close-Up Macro Stitch Image -->
+      <img
+        [src]="item.imageMacro"
+        [alt]="'Detalle macro de ' + item.macroStitchName"
+        loading="lazy"
+        class="absolute inset-0 w-full h-full object-cover scale-105 transition-all duration-500"
+        [class.opacity-100]="store.isMacroActive(item.id)"
+        [class.opacity-0]="!store.isMacroActive(item.id)"
+      />
+
+      <!-- Editorial Artisan Badges -->
+      <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1 max-w-[74%]">
+        @for (badge of item.badges.slice(0, 2); track badge) {
+          <span class="artisan-badge bg-cream/95! backdrop-blur-xs shadow-xs">
+            {{ badge }}
+          </span>
+        }
+      </div>
+
+      <!-- Mobile-friendly Macro Toggle Button -->
+      <button
+        type="button"
+        (click)="store.toggleProductMacro(item.id, $event)"
+        class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/95 hover:bg-aubergine text-aubergine hover:text-white border border-lilac text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer shadow-xs"
+        title="Alternar vista de detalle del punto"
+      >
+        {{ store.isMacroActive(item.id) ? 'Ver Prenda' : 'Macro Punto' }}
+      </button>
+
+      <!-- Macro Stitch Description Overlay -->
+      <div
+        class="absolute inset-x-2 bottom-2 rounded-xl bg-aubergine/92 backdrop-blur-md text-white p-2.5 sm:p-3 border border-lilac/40 transition-all duration-300"
+        [class.opacity-100]="store.isMacroActive(item.id)"
+        [class.translate-y-0]="store.isMacroActive(item.id)"
+        [class.opacity-0]="!store.isMacroActive(item.id)"
+        [class.translate-y-2]="!store.isMacroActive(item.id)"
+        [class.pointer-events-none]="!store.isMacroActive(item.id)"
+      >
+        <p class="typo-label-md text-lilac">
+          {{ item.macroStitchName }}
+        </p>
+        <p class="text-xs text-cream mt-0.5 line-clamp-2">
+          {{ item.macroStitchDescription }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Category & Knitting Hours Meta -->
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <span class="typo-label-md text-secondary">{{ item.categoryLabel }}</span>
+      <span class="typo-body-sm text-on-surface-variant flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-lavender" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        {{ item.knittingHours }}h de tejido
+      </span>
+    </div>
+
+    <!-- Product Title (Literata Serif) -->
+    <h3
+      (click)="store.openQuickView(item)"
+      class="typo-headline-sm text-lg! sm:text-xl! leading-snug! text-aubergine hover:text-secondary transition-colors cursor-pointer mb-1.5"
+    >
+      {{ item.name }}
+    </h3>
+
+    <!-- Short Description -->
+    <p class="typo-body-sm text-on-surface-variant mb-3 line-clamp-2">
+      {{ item.shortDescription }}
+    </p>
+
+    <!-- Technical Specs Pill -->
+    <div class="px-3 py-2 rounded-lg bg-vanilla border border-muted-border mb-3.5">
+      <p class="text-xs font-medium text-aubergine truncate">{{ item.fiberComposition }}</p>
+      <p class="text-[11px] text-outline mt-0.5 truncate">
+        {{ item.yarnWeight }} · {{ item.needleSize }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Swatches + Price + Actions -->
+  <div class="pt-2.5 border-t border-muted-border">
+    <!-- Yarn & Wool Swatches (Chips) with dual concentric ring -->
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        @for (swatch of item.swatches; track swatch.id) {
+          <button
+            type="button"
+            (click)="store.selectProductSwatch(item, swatch, $event)"
+            class="w-6 h-6 rounded-full transition-transform hover:scale-110 cursor-pointer"
+            [class.swatch-ring-active]="store.getSelectedSwatch(item).id === swatch.id"
+            [style.background]="
+              'radial-gradient(circle at 30% 30%, ' +
+              swatch.hex +
+              ', ' +
+              (swatch.secondaryHex || swatch.hex) +
+              ')'
+            "
+            [title]="swatch.name"
+            [attr.aria-label]="'Color ' + swatch.name"
+          ></button>
+        }
+      </div>
+      <span class="text-xs font-medium text-on-surface-variant truncate">
+        {{ store.getSelectedSwatch(item).name }}
+      </span>
+    </div>
+
+    <!-- Pricing in title-md using Aubergine + Add to Cart -->
+    <div class="flex items-center justify-between gap-2 pt-0.5">
+      <div>
+        <span class="block text-[10px] uppercase tracking-wider text-outline">
+          Precio Taller
+        </span>
+        <span class="typo-title-md text-aubergine">S/ {{ item.price }}.00</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          type="button"
+          (click)="store.openQuickView(item)"
+          class="btn-secondary py-2! px-3! text-xs"
+          title="Ver ficha completa de la prenda"
+        >
+          Ficha
+        </button>
+        <button
+          type="button"
+          (click)="store.addProductToCart(item)"
+          class="btn-primary py-2! px-3.5! text-xs"
+        >
+          + Cesta
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

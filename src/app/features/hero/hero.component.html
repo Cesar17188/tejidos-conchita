@@ -1,0 +1,239 @@
+<!-- HERO SECTION (Mobile-First: 4-col mobile with full-bleed close-up option -> 8-col tablet -> 12-col desktop asymmetric 5+7) -->
+<section class="py-6 sm:py-10 xl:py-16 border-b border-muted-border/80">
+  <div class="editorial-container">
+    <div class="editorial-grid items-stretch">
+      <!-- Storytelling Card: col-span-4 mobile -> col-span-8 tablet -> col-span-5 desktop -->
+      <div
+        class="col-span-4 md:col-span-8 xl:col-span-5 bg-cream border border-muted-border rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col justify-between shadow-wool order-2 xl:order-1"
+      >
+        <div>
+          <!-- Editorial Artisan Badges -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 sm:mb-6">
+            <span class="artisan-badge">
+              <span class="w-1.5 h-1.5 rounded-full bg-lavender"></span>
+              Tejido a Mano
+            </span>
+            <span class="artisan-badge">100% Fibras Naturales</span>
+            <span class="artisan-badge">Edición Limitada</span>
+          </div>
+
+          <h1 class="typo-display-lg text-aubergine mb-4 sm:mb-5">
+            El abrigo íntimo de la lana hilada con calma.
+          </h1>
+
+          <p class="typo-body-lg text-on-surface-variant mb-5 sm:mb-6">
+            En <strong class="text-aubergine font-semibold">Tejidos Conchita</strong> tejemos
+            monederos con boquilla de bronce, bufandas envolventes, guantes sin costuras, gorros y
+            prendas a tu medida exacta empleando vellón virgen y tintes botánicos.
+          </p>
+
+          <!-- Interactive Yarn Swatch Preview -->
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-vanilla border border-muted-border mb-6">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="typo-label-md text-aubergine">Tintorería Botánica:</span>
+              <span class="typo-body-sm font-semibold text-secondary">
+                {{ store.heroActiveSwatch().name }}
+              </span>
+            </div>
+            <div class="flex items-center gap-2.5 sm:gap-3 my-2 overflow-x-auto py-1 no-scrollbar">
+              @for (swatch of store.botanicalSwatches.slice(0, 6); track swatch.id) {
+                <button
+                  type="button"
+                  (click)="store.heroActiveSwatch.set(swatch)"
+                  class="w-8 h-8 rounded-full transition-transform hover:scale-105 cursor-pointer shrink-0"
+                  [class.swatch-ring-active]="store.heroActiveSwatch().id === swatch.id"
+                  [style.background]="
+                    'radial-gradient(circle at 30% 30%, ' +
+                    swatch.hex +
+                    ', ' +
+                    (swatch.secondaryHex || swatch.hex) +
+                    ')'
+                  "
+                  [attr.aria-label]="swatch.name"
+                  [title]="swatch.name + ' — ' + swatch.dyeOrigin"
+                ></button>
+              }
+            </div>
+            <p class="typo-body-sm text-on-surface-variant mt-1.5">
+              {{ store.heroActiveSwatch().dyeOrigin }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Hero CTA Triggers (Full-width stacked on mobile, inline on sm+) -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <a href="#coleccion" class="btn-primary w-full sm:w-auto">
+              Explorar la Colección
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+            <a href="#taller-medida" class="btn-secondary w-full sm:w-auto">
+              Diseñar Prenda a Medida
+            </a>
+          </div>
+          <div class="pt-3 flex items-center justify-between border-t border-muted-border">
+            <a href="#herencia" class="btn-tertiary text-xs sm:text-sm">
+              Conoce la historia de Doña Conchita
+            </a>
+            <span class="typo-label-md text-outline">Desde 1994</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Photograph: col-span-4 mobile (with full-bleed option for stitch grain) -> col-span-8 tablet -> col-span-7 desktop -->
+      <div
+        class="col-span-4 md:col-span-8 xl:col-span-7 order-1 xl:order-2 transition-all"
+        [class.-mx-5]="store.heroFullBleedMobile()"
+        [class.sm:mx-0]="store.heroFullBleedMobile()"
+      >
+        <div
+          class="relative overflow-hidden border border-muted-border bg-cream shadow-wool-lg min-h-90 sm:min-h-115 xl:min-h-136 h-full flex flex-col justify-between p-4 sm:p-7 group"
+          [class]="
+            store.heroFullBleedMobile()
+              ? 'rounded-none sm:rounded-3xl'
+              : 'rounded-2xl sm:rounded-3xl'
+          "
+        >
+          <img
+            [src]="
+              store.heroShowMacro()
+                ? 'https://images.unsplash.com/photo-1576871337622-98d48d1cf531?auto=format&fit=crop&w=1400&q=85'
+                : 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=1400&q=85'
+            "
+            alt="Tejido artesanal en lana merino y alpaca"
+            class="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
+          />
+          <div
+            class="absolute inset-0 bg-linear-to-t from-primary/85 via-aubergine/25 to-transparent"
+          ></div>
+
+          <!-- Top Floating Controls inside Feature Visual -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <span
+              class="px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-vanilla/95 backdrop-blur-md text-aubergine border border-lilac typo-label-md shadow-xs"
+            >
+              Lookbook Artesanal
+            </span>
+
+            <div class="flex items-center gap-2">
+              <!-- Mobile Full-Bleed Close-Up Toggle (as per Mobile <768px specification) -->
+              <button
+                type="button"
+                (click)="store.heroFullBleedMobile.set(!store.heroFullBleedMobile())"
+                class="md:hidden px-3 py-1 rounded-full bg-aubergine/90 text-cream border border-lilac/60 text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+              >
+                {{ store.heroFullBleedMobile() ? 'Margen Normal' : 'Pantalla Completa' }}
+              </button>
+
+              <button
+                type="button"
+                (click)="store.heroShowMacro.set(!store.heroShowMacro())"
+                class="px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/95 hover:bg-cream text-aubergine border border-muted-border typo-label-md flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
+              >
+                <span
+                  class="w-2.5 h-2.5 rounded-full"
+                  [style.backgroundColor]="store.heroActiveSwatch().hex"
+                ></span>
+                {{ store.heroShowMacro() ? 'Ver Conjunto' : 'Macro del Punto' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Editorial Caption Overlay -->
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end mt-auto pt-24 sm:pt-32">
+            <div
+              class="sm:col-span-8 bg-white/95 backdrop-blur-md border border-muted-border rounded-2xl p-4 sm:p-5 shadow-wool-lg"
+            >
+              <div class="flex items-center gap-2 mb-1">
+                <span
+                  class="w-3 h-3 rounded-full border border-aubergine"
+                  [style.backgroundColor]="store.heroActiveSwatch().hex"
+                ></span>
+                <span class="typo-label-md text-secondary">
+                  Muestra · {{ store.heroActiveSwatch().name }}
+                </span>
+              </div>
+              <h2 class="typo-headline-sm text-aubergine mb-1">
+                Cada pieza lleva el nombre de quien la teje y las horas dedicadas
+              </h2>
+              <p class="typo-body-sm text-on-surface-variant">
+                Sin máquinas industriales ni fibras sintéticas. Nuestras bufandas, monederos,
+                guantes y gorros descansan en agua de manantial y se bloquean al aire libre.
+              </p>
+            </div>
+
+            <div
+              class="sm:col-span-4 bg-aubergine/95 backdrop-blur-md text-cream border border-lilac/40 rounded-2xl p-4 sm:p-5 text-center"
+            >
+              <span class="block font-serif text-2xl sm:text-3xl font-semibold text-primary-fixed">18.5 µ</span>
+              <span class="block typo-label-md text-lilac mt-0.5">Finura Lana Merino</span>
+              <p class="typo-body-sm text-cream/80 mt-0.5">Suavidad extrema sobre la piel</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Quick-Explore Carousel on Mobile -> Grid on Tablet/Desktop -->
+    <div class="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-6 sm:mt-8 pb-1">
+      <a
+        href="#coleccion"
+        (click)="selectCategory('monederos')"
+        class="min-w-44 sm:min-w-0 bg-cream hover:bg-primary-fixed/50 border border-muted-border hover:border-lilac rounded-2xl p-3.5 sm:p-4 text-left transition-all cursor-pointer group shadow-wool-sm shrink-0"
+      >
+        <span class="typo-label-md text-secondary block">Boquilla &amp; Crochet</span>
+        <span class="typo-headline-sm text-aubergine group-hover:translate-x-0.5 transition-transform block mt-1">
+          Monederos →
+        </span>
+        <span class="typo-body-sm text-on-surface-variant mt-0.5 block">Punto garbanzo y mora</span>
+      </a>
+
+      <a
+        href="#coleccion"
+        (click)="selectCategory('bufandas')"
+        class="min-w-44 sm:min-w-0 bg-cream hover:bg-primary-fixed/50 border border-muted-border hover:border-lilac rounded-2xl p-3.5 sm:p-4 text-left transition-all cursor-pointer group shadow-wool-sm shrink-0"
+      >
+        <span class="typo-label-md text-secondary block">Abrigo de Cuello</span>
+        <span class="typo-headline-sm text-aubergine group-hover:translate-x-0.5 transition-transform block mt-1">
+          Bufandas →
+        </span>
+        <span class="typo-body-sm text-on-surface-variant mt-0.5 block">Punto inglés y encaje</span>
+      </a>
+
+      <a
+        href="#coleccion"
+        (click)="selectCategory('guantes')"
+        class="min-w-44 sm:min-w-0 bg-cream hover:bg-primary-fixed/50 border border-muted-border hover:border-lilac rounded-2xl p-3.5 sm:p-4 text-left transition-all cursor-pointer group shadow-wool-sm shrink-0"
+      >
+        <span class="typo-label-md text-secondary block">Cinco Agujas</span>
+        <span class="typo-headline-sm text-aubergine group-hover:translate-x-0.5 transition-transform block mt-1">
+          Guantes →
+        </span>
+        <span class="typo-body-sm text-on-surface-variant mt-0.5 block">Mitones sin costuras</span>
+      </a>
+
+      <a
+        href="#coleccion"
+        (click)="selectCategory('gorros')"
+        class="min-w-44 sm:min-w-0 bg-cream hover:bg-primary-fixed/50 border border-muted-border hover:border-lilac rounded-2xl p-3.5 sm:p-4 text-left transition-all cursor-pointer group shadow-wool-sm shrink-0"
+      >
+        <span class="typo-label-md text-secondary block">Tejido Circular</span>
+        <span class="typo-headline-sm text-aubergine group-hover:translate-x-0.5 transition-transform block mt-1">
+          Gorros &amp; Boinas →
+        </span>
+        <span class="typo-body-sm text-on-surface-variant mt-0.5 block">Espiga y baby alpaca</span>
+      </a>
+
+      <a
+        href="#taller-medida"
+        class="min-w-48 sm:min-w-0 bg-aubergine text-white border border-aubergine rounded-2xl p-3.5 sm:p-4 text-left transition-all hover:bg-primary shadow-wool-hover shrink-0"
+      >
+        <span class="typo-label-md text-lilac block">Atelier Personalizado</span>
+        <span class="typo-headline-sm text-white block mt-1">A tu Medida →</span>
+        <span class="typo-body-sm text-muted-border mt-0.5 block">Elige lana, punto y talla</span>
+      </a>
+    </div>
+  </div>
+</section>

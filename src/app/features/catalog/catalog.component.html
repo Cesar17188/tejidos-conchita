@@ -1,0 +1,155 @@
+<!-- CATALOG SECTION (Mobile-First: 1 col mobile -> 2 col tablet -> 3-4 col desktop) -->
+<section id="coleccion" class="py-10 sm:py-14 xl:py-20 border-b border-muted-border">
+  <div class="editorial-container">
+    <!-- Section Heading & Search/Sort -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6 sm:mb-10">
+      <div>
+        <span class="artisan-badge mb-2.5">Catálogo de Piezas Tejidas</span>
+        <h2 class="typo-headline-lg text-aubergine">
+          Colección Artesanal de Temporada
+        </h2>
+        <p class="typo-body-lg text-on-surface-variant max-w-2xl mt-1.5">
+          Toca <em>"Macro Punto"</em> en cualquier prenda para apreciar de cerca la textura real del
+          hilado y selecciona tu tono botánico preferido.
+        </p>
+      </div>
+
+      <!-- Search & Sort Controls (Stacked on Mobile, Inline on sm+) -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+        <div class="relative flex-1 sm:min-w-64">
+          <input
+            type="text"
+            [ngModel]="store.searchQuery()"
+            (ngModelChange)="store.searchQuery.set($event)"
+            placeholder="Buscar monedero, bufanda, merino..."
+            class="input-artisan pl-10! py-2.5!"
+          />
+          <svg
+            class="w-4 h-4 text-outline absolute left-3.5 top-1/2 -translate-y-1/2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+        </div>
+
+        <select
+          [ngModel]="store.sortBy()"
+          (ngModelChange)="store.sortBy.set($event)"
+          aria-label="Ordenar productos"
+          class="input-artisan py-2.5! sm:w-auto! font-medium text-aubergine"
+        >
+          <option value="destacados">Orden: Selección de Conchita</option>
+          <option value="precio-asc">Precio: Menor a Mayor</option>
+          <option value="precio-desc">Precio: Mayor a Menor</option>
+          <option value="horas">Mayor Horas de Tejido Manual</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Filter Bar: Horizontal Scrollable Category Pills on Mobile + Custom Rounded Checkboxes for Fibers -->
+    <div
+      class="bg-cream border border-muted-border rounded-2xl p-3.5 sm:p-5 mb-8 sm:mb-10 shadow-wool-sm space-y-3.5"
+    >
+      <!-- Category Pills (Horizontal scroll on mobile, wrap on tablet+) -->
+      <div class="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 pb-1 sm:pb-0">
+        @for (cat of store.categories; track cat.id) {
+          <button
+            type="button"
+            (click)="store.selectCategory(cat.id)"
+            class="px-3.5 sm:px-4 py-2 rounded-full typo-label-lg transition-all cursor-pointer flex items-center gap-2 shrink-0"
+            [class]="
+              store.activeCategory() === cat.id
+                ? 'bg-aubergine text-white shadow-wool'
+                : 'bg-vanilla text-aubergine border border-lilac hover:bg-primary-fixed/60'
+            "
+          >
+            <span>{{ cat.label }}</span>
+            <span
+              class="text-xs px-2 py-0.5 rounded-full"
+              [class]="
+                store.activeCategory() === cat.id
+                  ? 'bg-lavender text-white'
+                  : 'bg-cream text-on-surface-variant'
+              "
+            >
+              {{ cat.count }}
+            </span>
+          </button>
+        }
+      </div>
+
+      <!-- Custom Checkboxes for Natural Fibers -->
+      <div class="pt-3 border-t border-muted-border flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <span class="typo-label-md text-on-surface-variant w-full sm:w-auto">Fibra Noble:</span>
+          @for (fiber of store.fiberFilters; track fiber.id) {
+            <button
+              type="button"
+              (click)="store.toggleFiberFilter(fiber.id)"
+              class="inline-flex items-center gap-2 cursor-pointer group py-0.5"
+            >
+              <!-- Custom Rounded Checkbox per Design Spec: checked fills with #3B1D54 + crisp white micro-tick -->
+              <span
+                class="w-5 h-5 rounded-md flex items-center justify-center transition-all border shrink-0"
+                [class]="
+                  store.selectedFiberFilters().includes(fiber.id)
+                    ? 'bg-aubergine border-aubergine text-white shadow-xs'
+                    : 'bg-vanilla border-lilac group-hover:border-lavender'
+                "
+              >
+                @if (store.selectedFiberFilters().includes(fiber.id)) {
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                }
+              </span>
+              <span class="typo-body-sm font-medium text-on-surface group-hover:text-aubergine">
+                {{ fiber.label }}
+              </span>
+            </button>
+          }
+        </div>
+
+        @if (store.activeCategory() !== 'todos' || store.searchQuery() || store.selectedFiberFilters().length > 0) {
+          <button type="button" (click)="store.clearFilters()" class="btn-tertiary text-xs">
+            Limpiar filtros
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Product Grid: 1 col mobile (<768px) -> 2 cols tablet (768px-1199px) -> 3-4 cols desktop (1200px+) -->
+    @if (store.filteredProducts().length === 0) {
+      <div
+        class="bg-cream border border-muted-border rounded-3xl p-8 sm:p-12 text-center max-w-xl mx-auto my-6"
+      >
+        <p class="typo-headline-sm text-aubergine mb-2">
+          No encontramos tejidos con esa combinación de filtros
+        </p>
+        <p class="typo-body-md text-on-surface-variant mb-6">
+          Podemos tejer exactamente lo que buscas en nuestro taller a medida o puedes explorar toda
+          la colección disponible.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+          <button type="button" (click)="store.clearFilters()" class="btn-primary">
+            Ver Toda la Colección
+          </button>
+          <a href="#taller-medida" class="btn-secondary">Encargar a Medida</a>
+        </div>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
+        @for (product of store.filteredProducts(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,125 @@
+<!-- INTERACTIVE MODAL: Product Quick-View (Mobile-First Bottom Sheet -> Centered Pillowed 24px Modal on sm+) -->
+@if (store.quickViewProduct(); as product) {
+  <div
+    class="fixed inset-0 z-50 bg-primary/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+    (click)="store.closeQuickView()"
+  >
+    <div
+      class="bg-white border border-muted-border rounded-t-3xl sm:rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-8 shadow-wool-lg relative"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Mobile drag handle indicator -->
+      <div class="sm:hidden w-12 h-1.5 rounded-full bg-muted-border mx-auto mb-4"></div>
+
+      <button
+        type="button"
+        (click)="store.closeQuickView()"
+        class="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cream border border-lilac text-aubergine hover:bg-primary-fixed flex items-center justify-center cursor-pointer z-10"
+        aria-label="Cerrar vista rápida"
+      >
+        ✕
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
+        <!-- Left 6 Cols: Image & Macro Toggle -->
+        <div class="md:col-span-6 space-y-3">
+          <div class="relative aspect-4/5 rounded-2xl overflow-hidden border border-muted-border bg-cream">
+            <img
+              [src]="store.quickViewMacroActive() ? product.imageMacro : product.imageMain"
+              [alt]="product.name"
+              class="w-full h-full object-cover transition-all duration-500"
+            />
+            <button
+              type="button"
+              (click)="store.quickViewMacroActive.set(!store.quickViewMacroActive())"
+              class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-white/95 text-aubergine border border-lilac typo-label-md cursor-pointer shadow-xs"
+            >
+              {{ store.quickViewMacroActive() ? 'Ver Prenda Completa' : 'Ver Macro del Punto' }}
+            </button>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cream border border-muted-border">
+            <span class="typo-label-md text-secondary block">
+              {{ product.macroStitchName }}
+            </span>
+            <p class="typo-body-sm text-on-surface-variant mt-0.5">
+              {{ product.macroStitchDescription }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Story, Specs, Swatches & Add to Cart -->
+        <div class="md:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-3 pr-8">
+              @for (badge of product.badges; track badge) {
+                <span class="artisan-badge">{{ badge }}</span>
+              }
+            </div>
+
+            <h2 class="typo-headline-md text-aubergine mb-1.5">{{ product.name }}</h2>
+            <p class="typo-title-md text-secondary mb-3.5">S/ {{ product.price }}.00</p>
+
+            <p class="typo-body-md text-on-surface-variant mb-5">{{ product.story }}</p>
+
+            <!-- Swatch Selector -->
+            <div class="mb-5">
+              <span class="typo-label-md text-aubergine block mb-2">
+                Color de Madeja: {{ store.quickViewSwatch()?.name }}
+              </span>
+              <div class="flex items-center gap-3">
+                @for (swatch of product.swatches; track swatch.id) {
+                  <button
+                    type="button"
+                    (click)="store.quickViewSwatch.set(swatch)"
+                    class="w-8 h-8 rounded-full cursor-pointer transition-transform hover:scale-110"
+                    [class.swatch-ring-active]="store.quickViewSwatch()?.id === swatch.id"
+                    [style.backgroundColor]="swatch.hex"
+                    [title]="swatch.name"
+                  ></button>
+                }
+              </div>
+              <p class="text-xs text-outline mt-1.5">{{ store.quickViewSwatch()?.dyeOrigin }}</p>
+            </div>
+
+            <!-- Size Selector -->
+            <div class="mb-5">
+              <span class="typo-label-md text-aubergine block mb-2">Dimensiones / Talla:</span>
+              <div class="flex flex-wrap gap-2">
+                @for (sz of product.sizes; track sz) {
+                  <button
+                    type="button"
+                    (click)="store.quickViewSize.set(sz)"
+                    class="px-3.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-all"
+                    [class]="
+                      store.quickViewSize() === sz
+                        ? 'bg-aubergine text-white border-aubergine'
+                        : 'bg-cream text-aubergine border-lilac'
+                    "
+                  >
+                    {{ sz }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Technical Specs Box -->
+            <div class="p-4 rounded-xl bg-vanilla border border-muted-border space-y-1.5 typo-body-sm mb-6">
+              <p><strong class="text-aubergine">Composición:</strong> {{ product.fiberComposition }}</p>
+              <p><strong class="text-aubergine">Hilado &amp; Agujas:</strong> {{ product.yarnWeight }} · {{ product.needleSize }}</p>
+              <p><strong class="text-aubergine">Tiempo de Tejido:</strong> {{ product.knittingHours }} horas hechas a mano</p>
+              <p><strong class="text-aubergine">Medidas:</strong> {{ product.dimensions }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="store.addProductToCart(product, store.quickViewSwatch() || undefined, store.quickViewSize())"
+            class="btn-primary w-full py-3.5!"
+          >
+            Añadir a la Cesta Artesanal — S/ {{ product.price }}.00
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

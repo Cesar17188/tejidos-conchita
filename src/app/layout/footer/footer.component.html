@@ -1,0 +1,125 @@
+<!-- Main Editorial Footer (Mobile-First: 1 col -> 8 col tablet -> 12 col desktop) -->
+<footer class="bg-aubergine text-cream pt-12 pb-24 md:pt-16 md:pb-12">
+  <div class="editorial-container">
+    <div class="grid grid-cols-1 md:grid-cols-8 xl:grid-cols-12 gap-8 md:gap-10 pb-10 border-b border-lilac/20">
+      <div class="md:col-span-4 xl:col-span-5">
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-xl bg-cream text-aubergine flex items-center justify-center font-serif font-bold text-lg"
+          >
+            TC
+          </div>
+          <span class="font-serif text-xl sm:text-2xl font-semibold text-white">
+            Tejidos Conchita
+          </span>
+        </div>
+        <p class="typo-body-md text-muted-border max-w-sm mb-5">
+          Tienda y taller de tejido artesanal. Monederos, bufandas, guantes, gorros y prendas
+          tejidas a medida en lana merino, baby alpaca y algodón pima orgánico.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <span class="artisan-badge bg-primary! text-primary-fixed! border-lavender!">
+            100% Hecho a Mano
+          </span>
+          <span class="artisan-badge bg-primary! text-primary-fixed! border-lavender!">
+            Comercio Justo Local
+          </span>
+        </div>
+      </div>
+
+      <div class="md:col-span-4 xl:col-span-3 space-y-2">
+        <h4 class="typo-label-md text-lilac mb-3">Colecciones</h4>
+        <ul class="grid grid-cols-2 sm:grid-cols-1 gap-2 typo-body-sm text-cream/90">
+          <li>
+            <a href="#coleccion" (click)="selectCategory('monederos')" class="hover:text-lilac">
+              Monederos con Boquilla
+            </a>
+          </li>
+          <li>
+            <a href="#coleccion" (click)="selectCategory('bufandas')" class="hover:text-lilac">
+              Bufandas &amp; Chalinas
+            </a>
+          </li>
+          <li>
+            <a href="#coleccion" (click)="selectCategory('guantes')" class="hover:text-lilac">
+              Guantes &amp; Mitones
+            </a>
+          </li>
+          <li>
+            <a href="#coleccion" (click)="selectCategory('gorros')" class="hover:text-lilac">
+              Gorros &amp; Boinas
+            </a>
+          </li>
+          <li class="col-span-2 sm:col-span-1">
+            <a href="#taller-medida" class="hover:text-lilac font-semibold text-primary-fixed">
+              Atelier de Prendas a Medida →
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-8 xl:col-span-4 space-y-2.5">
+        <h4 class="typo-label-md text-lilac mb-3">Visítanos o Escríbenos</h4>
+        <p class="typo-body-sm text-muted-border">
+          Atendemos citas de toma de medidas en nuestro taller y enviamos pedidos a todo el país en
+          bolsas de lienzo con lavanda seca.
+        </p>
+        <p class="typo-body-sm text-primary-fixed font-medium pt-1">
+          Horario de Taller: Lunes a Sábado · 9:30 am – 7:00 pm
+        </p>
+        <p class="typo-body-sm text-muted-border">contacto&#64;tejidosconchita.pe</p>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 typo-body-sm text-lilac/80 text-center sm:text-left">
+      <p>© 2026 Tejidos Conchita · Hecho con paciencia y lana noble.</p>
+      <p>Sistema de Diseño Warm Artisanal Knitwear</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile Bottom Quick-Navigation Bar (Mobile-First Ergonomics, hidden on md+) -->
+<nav
+  aria-label="Navegación rápida móvil"
+  class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-vanilla/95 backdrop-blur-md border-t border-muted-border px-3 py-2 flex items-center justify-around shadow-wool-lg"
+>
+  <a
+    href="#coleccion"
+    (click)="selectCategory('todos')"
+    class="flex flex-col items-center gap-0.5 text-aubergine px-2 py-1"
+  >
+    <svg class="w-5 h-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+    </svg>
+    <span class="text-[11px] font-semibold">Catálogo</span>
+  </a>
+
+  <a
+    href="#coleccion"
+    (click)="selectCategory('monederos')"
+    class="flex flex-col items-center gap-0.5 text-aubergine px-2 py-1"
+  >
+    <svg class="w-5 h-5 text-aubergine" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1" />
+    </svg>
+    <span class="text-[11px] font-semibold">Monederos</span>
+  </a>
+
+  <a
+    href="#taller-medida"
+    class="flex flex-col items-center gap-0.5 bg-cream border border-lilac rounded-full px-3.5 py-1 text-aubergine"
+  >
+    <span class="text-[11px] font-bold text-secondary">✦ A Medida</span>
+  </a>
+
+  <button
+    type="button"
+    (click)="store.cartOpen.set(true)"
+    class="flex flex-col items-center gap-0.5 text-aubergine px-2 py-1 relative cursor-pointer"
+  >
+    <svg class="w-5 h-5 text-aubergine" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+    </svg>
+    <span class="text-[11px] font-semibold">Cesta ({{ store.cartCount() }})</span>
+  </button>
+</nav>
