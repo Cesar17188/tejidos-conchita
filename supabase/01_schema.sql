@@ -414,6 +414,15 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
+-- Backfill: crear fila en public.profiles para usuarios ya existentes en auth.users
+INSERT INTO public.profiles (id, email, full_name)
+SELECT
+  id,
+  COALESCE(email, ''),
+  COALESCE(raw_user_meta_data ->> 'full_name', '')
+FROM auth.users
+ON CONFLICT (id) DO NOTHING;
+
 -- 7.3 Evitar que un usuario no administrador se cambie su propio rol a 'admin'
 CREATE OR REPLACE FUNCTION public.prevent_role_escalation()
 RETURNS trigger

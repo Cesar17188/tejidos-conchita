@@ -46,14 +46,17 @@
             </button>
           </li>
           <li>
-            <a routerLink="/perfil" class="hover:text-lilac font-semibold text-primary-fixed">
-              Mi Perfil y Seguimiento
+            <a
+              [routerLink]="auth.isAdmin() ? '/admin' : '/perfil'"
+              class="hover:text-lilac font-semibold text-primary-fixed"
+            >
+              {{ auth.isAdmin() ? 'Administradora' : 'Mi Perfil y Seguimiento' }}
             </a>
           </li>
-          @if (auth.isAdmin() || !auth.isConfigured) {
+          @if (!auth.isConfigured) {
             <li class="col-span-2 sm:col-span-1">
               <a routerLink="/admin" class="hover:text-lilac text-lilac">
-                Dashboard Administrador →
+                Dashboard Administradora →
               </a>
             </li>
           }
@@ -104,13 +107,15 @@
   </a>
 
   <a
-    routerLink="/perfil"
+    [routerLink]="auth.isAdmin() ? '/admin' : '/perfil'"
     class="flex flex-col items-center gap-0.5 text-aubergine px-2 py-1"
   >
     <svg class="w-5 h-5 text-aubergine" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
       <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
     </svg>
-    <span class="text-[11px] font-semibold">Mi Perfil</span>
+    <span class="text-[11px] font-semibold">
+      {{ auth.isAdmin() ? 'Administradora' : 'Mi Perfil' }}
+    </span>
   </a>
 
   <button

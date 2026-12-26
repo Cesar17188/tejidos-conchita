@@ -47,9 +47,10 @@ export class AuthPageComponent {
         return;
       }
 
-      const returnUrl =
-        this.route.snapshot.queryParamMap.get('returnUrl') ||
-        (this.auth.isAdmin() ? '/admin' : '/perfil');
+      const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      const returnUrl = this.auth.isAdmin()
+        ? '/admin'
+        : requestedUrl || '/perfil';
       this.store.showToast('¡Bienvenido(a) nuevamente al taller de Tejidos Conchita!');
       await this.router.navigateByUrl(returnUrl);
       return;

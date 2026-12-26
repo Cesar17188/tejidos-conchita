@@ -30,7 +30,7 @@ export const routes: Routes = [
       import('./features/admin/admin-dashboard-page.component').then(
         (m) => m.AdminDashboardPageComponent,
       ),
-    title: 'Dashboard de Taller — Tejidos Conchita',
+    title: 'Dashboard Administradora — Tejidos Conchita',
   },
   {
     path: '**',

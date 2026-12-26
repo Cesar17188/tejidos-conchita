@@ -29,6 +29,12 @@
       </div>
     </div>
 
+    @if (auth.profileError()) {
+      <div class="mb-6 p-4 rounded-2xl bg-error/10 border border-error/30 text-error typo-body-sm">
+        <strong>Aviso de Perfil:</strong> {{ auth.profileError() }}
+      </div>
+    }
+
     @if (!auth.isConfigured) {
       <div class="mb-6 p-4 rounded-2xl bg-cream border border-lilac flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

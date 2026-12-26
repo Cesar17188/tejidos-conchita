@@ -50,6 +50,13 @@ export class ProfilePageComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.auth.waitUntilReady();
+    if (this.auth.isAuthenticated()) {
+      await this.auth.loadProfile();
+      if (this.auth.isAdmin()) {
+        await this.router.navigate(['/admin']);
+        return;
+      }
+    }
     this.hydrateProfileForm();
     await this.loadProjects();
   }
@@ -63,9 +70,12 @@ export class ProfilePageComponent implements OnInit {
       this.lengthCm.set(p.saved_measurements?.length_cm ?? 60);
       this.sleeveCm.set(p.saved_measurements?.sleeve_cm ?? 58);
       this.headOrHandCm.set(p.saved_measurements?.head_or_hand_cm ?? 56);
-    } else {
+    } else if (!this.auth.isConfigured) {
       this.fullName.set('Valeria Mendoza (Vista Previa)');
       this.phone.set('+51 987 654 321');
+    } else {
+      this.fullName.set(this.auth.user()?.email ?? '');
+      this.phone.set('');
     }
   }
 

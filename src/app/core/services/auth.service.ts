@@ -12,12 +12,16 @@ export class AuthService {
   readonly session = signal<Session | null>(null);
   readonly user = signal<User | null>(null);
   readonly profile = signal<UserProfile | null>(null);
+  readonly profileError = signal<string | null>(null);
   readonly initialized = signal<boolean>(false);
   readonly loading = signal<boolean>(false);
 
   readonly isConfigured = this.supabase.isConfigured;
   readonly isAuthenticated = computed(() => !!this.user());
-  readonly isAdmin = computed(() => this.profile()?.role === 'admin');
+  readonly isAdmin = computed(() => {
+    const role = this.profile()?.role;
+    return typeof role === 'string' && role.trim().toLowerCase() === 'admin';
+  });
 
   private initPromise: Promise<void>;
 
@@ -48,13 +52,21 @@ export class AuthService {
         await this.loadProfile(session.user.id);
       }
 
-      client.auth.onAuthStateChange(async (_event, newSession) => {
+      // Importante en Supabase JS v2: NO usar await de llamadas a Supabase dentro del
+      // callback síncrono de onAuthStateChange para evitar bloqueo de navigator.locks.
+      client.auth.onAuthStateChange((event, newSession) => {
         this.session.set(newSession);
         this.user.set(newSession?.user ?? null);
+
         if (newSession?.user) {
-          await this.loadProfile(newSession.user.id);
+          if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+            setTimeout(() => {
+              void this.loadProfile(newSession.user.id);
+            }, 0);
+          }
         } else {
           this.profile.set(null);
+          this.profileError.set(null);
         }
       });
     } finally {
@@ -67,17 +79,35 @@ export class AuthService {
     const id = userId ?? this.user()?.id;
     if (!client || !id) return null;
 
+    this.profileError.set(null);
+
     const { data, error } = await client
       .from('profiles')
       .select('*')
       .eq('id', id)
       .maybeSingle<UserProfile>();
 
-    if (!error && data) {
-      this.profile.set(data);
-      return data;
+    if (error) {
+      console.error('[Tejidos Conchita] Error cargando perfil desde Supabase:', error);
+      this.profileError.set(error.message);
+      return null;
     }
-    return null;
+
+    if (!data) {
+      console.warn(
+        '[Tejidos Conchita] No existe fila en public.profiles para el usuario:',
+        id,
+        'Ejecuta el backfill SQL o verifica el trigger on_auth_user_created.',
+      );
+      this.profileError.set(
+        'No se encontró tu registro en la tabla public.profiles. Revisa que el usuario exista en public.profiles con su rol asignado.',
+      );
+      this.profile.set(null);
+      return null;
+    }
+
+    this.profile.set(data);
+    return data;
   }
 
   async signIn(email: string, password: string): Promise<{ error: string | null }> {
@@ -100,7 +130,11 @@ export class AuthService {
         return { error: error.message };
       }
 
+      if (data.session) {
+        this.session.set(data.session);
+      }
       if (data.user) {
+        this.user.set(data.user);
         await this.loadProfile(data.user.id);
       }
       return { error: null };
@@ -141,6 +175,8 @@ export class AuthService {
       }
 
       if (data.user && data.session) {
+        this.session.set(data.session);
+        this.user.set(data.user);
         if (phone?.trim()) {
           await client
             .from('profiles')
@@ -192,5 +228,6 @@ export class AuthService {
     this.session.set(null);
     this.user.set(null);
     this.profile.set(null);
+    this.profileError.set(null);
   }
 }

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { KnitwearStoreService } from '../../core/services/knitwear-store.service';
 import { WorkshopApiService } from '../../core/services/workshop-api.service';
@@ -25,6 +25,7 @@ export class AdminDashboardPageComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly workshopApi = inject(WorkshopApiService);
   private readonly store = inject(KnitwearStoreService);
+  private readonly router = inject(Router);
 
   readonly loading = signal<boolean>(true);
   readonly error = signal<string | null>(null);
@@ -241,5 +242,11 @@ export class AdminDashboardPageComponent implements OnInit {
     this.paymentProject.set(null);
     this.store.showToast(`Pago de S/ ${this.paymentAmount()} registrado en caja.`);
     await this.loadDashboard();
+  }
+
+  async logout(): Promise<void> {
+    await this.auth.signOut();
+    this.store.showToast('Sesión cerrada correctamente.');
+    await this.router.navigate(['/']);
   }
 }

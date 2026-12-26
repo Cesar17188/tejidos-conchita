@@ -103,19 +103,19 @@
         A Medida
       </a>
       <a
-        routerLink="/perfil"
+        [routerLink]="auth.isAdmin() ? '/admin' : '/perfil'"
         routerLinkActive="text-aubergine underline decoration-dashed decoration-lavender"
         class="hover:text-aubergine transition-colors py-1"
       >
-        Mi Perfil
+        {{ auth.isAdmin() ? 'Administradora' : 'Mi Perfil' }}
       </a>
-      @if (auth.isAdmin() || !auth.isConfigured) {
+      @if (!auth.isConfigured) {
         <a
           routerLink="/admin"
           routerLinkActive="bg-aubergine! text-white! border-aubergine!"
           class="px-3 py-1 rounded-full bg-vanilla border border-lilac text-aubergine hover:bg-cream transition-colors text-xs"
         >
-          Admin
+          Administradora
         </a>
       }
     </nav>
@@ -124,10 +124,10 @@
     <div class="flex items-center gap-2 sm:gap-2.5">
       @if (auth.isAuthenticated()) {
         <a
-          routerLink="/perfil"
+          [routerLink]="auth.isAdmin() ? '/admin' : '/perfil'"
           class="hidden sm:inline-flex btn-secondary py-2! px-3! text-xs"
         >
-          {{ auth.profile()?.full_name || 'Mi Perfil' }}
+          {{ auth.isAdmin() ? 'Administradora' : (auth.profile()?.full_name || 'Mi Perfil') }}
         </a>
       } @else {
         <a
@@ -198,21 +198,22 @@
         </a>
         <div class="grid grid-cols-2 gap-2.5">
           <a
-            routerLink="/perfil"
+            [routerLink]="auth.isAdmin() ? '/admin' : '/perfil'"
             (click)="store.mobileMenuOpen.set(false)"
             class="btn-secondary w-full justify-center text-xs"
+            [class.col-span-2]="auth.isAdmin()"
           >
-            Mi Perfil &amp; Pedidos
+            {{ auth.isAdmin() ? 'Administradora' : 'Mi Perfil & Pedidos' }}
           </a>
-          @if (auth.isAdmin() || !auth.isConfigured) {
+          @if (!auth.isAdmin() && !auth.isConfigured) {
             <a
               routerLink="/admin"
               (click)="store.mobileMenuOpen.set(false)"
               class="btn-secondary w-full justify-center text-xs"
             >
-              Dashboard Admin
+              Administradora
             </a>
-          } @else {
+          } @else if (!auth.isAuthenticated()) {
             <a
               routerLink="/acceso"
               (click)="store.mobileMenuOpen.set(false)"

@@ -5,12 +5,12 @@
       <div>
         <div class="flex flex-wrap items-center gap-2 mb-2">
           <span class="artisan-badge bg-aubergine! text-white! border-aubergine!">
-            Panel Exclusivo Administrador
+            Panel Exclusivo Administradora
           </span>
           <span class="artisan-badge">Control de Taller &amp; Finanzas</span>
         </div>
         <h1 class="typo-headline-lg text-aubergine">
-          Dashboard de Tejidos Conchita
+          Dashboard de Administradora
         </h1>
         <p class="typo-body-md text-on-surface-variant mt-1">
           Supervisa dinero ingresado, proyectos en cola, piezas en tejido, productos terminados y
@@ -29,6 +29,11 @@
         <a routerLink="/" class="btn-primary py-2! px-3.5! text-xs sm:text-sm">
           Ver Tienda Pública
         </a>
+        @if (auth.isAuthenticated()) {
+          <button type="button" (click)="logout()" class="btn-tertiary text-xs ml-1">
+            Cerrar Sesión
+          </button>
+        }
       </div>
     </div>
 

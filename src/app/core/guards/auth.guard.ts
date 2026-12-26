@@ -13,13 +13,21 @@ export const authGuard: CanActivateFn = async (_route, state) => {
     return true;
   }
 
-  if (auth.isAuthenticated()) {
-    return true;
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/acceso'], {
+      queryParams: { returnUrl: state.url },
+    });
   }
 
-  return router.createUrlTree(['/acceso'], {
-    queryParams: { returnUrl: state.url },
-  });
+  // Asegura tener el perfil actualizado desde Supabase antes de evaluar el rol
+  await auth.loadProfile();
+
+  // Si es administradora e intenta entrar a /perfil, redirige automáticamente a /admin
+  if (auth.isAdmin() && state.url.startsWith('/perfil')) {
+    return router.createUrlTree(['/admin']);
+  }
+
+  return true;
 };
 
 export const adminGuard: CanActivateFn = async (_route, state) => {
@@ -38,6 +46,9 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
       queryParams: { returnUrl: state.url },
     });
   }
+
+  // Recarga el perfil desde Supabase para reflejar cambios de rol sin necesidad de re-login
+  await auth.loadProfile();
 
   if (auth.isAdmin()) {
     return true;
