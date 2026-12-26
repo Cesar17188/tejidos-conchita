@@ -4,7 +4,51 @@
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 1. FUNCIÓN HELPER PARA VERIFICAR ROL ADMINISTRADOR (Evita recursión RLS)
+-- 1. PERMISOS BASE (GRANTS) PARA ROLES anon Y authenticated
+-- (PostgreSQL valida privilegios de tabla/secuencia antes de evaluar RLS)
+-- ----------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+-- Catálogo y Atelier: lectura pública (anon + authenticated) y escritura controlada por RLS (admin)
+GRANT SELECT ON TABLE
+  public.yarn_swatches,
+  public.products,
+  public.product_swatches,
+  public.bespoke_garments,
+  public.bespoke_fibers,
+  public.bespoke_stitches,
+  public.bespoke_addons
+TO anon, authenticated;
+
+GRANT INSERT, UPDATE, DELETE ON TABLE
+  public.yarn_swatches,
+  public.products,
+  public.product_swatches,
+  public.bespoke_garments,
+  public.bespoke_fibers,
+  public.bespoke_stitches,
+  public.bespoke_addons
+TO authenticated;
+
+-- Perfiles, pedidos, pagos, producción y horas (acceso filtrado estrictamente por RLS)
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.profiles,
+  public.orders,
+  public.order_items,
+  public.payments,
+  public.production_projects,
+  public.production_updates,
+  public.work_time_logs
+TO authenticated;
+
+-- Secuencias para códigos automáticos (TC-2026-0001 y PRJ-2026-0001)
+GRANT USAGE, SELECT ON SEQUENCE
+  public.order_number_seq,
+  public.project_code_seq
+TO authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 2. FUNCIÓN HELPER PARA VERIFICAR ROL ADMINISTRADOR (Evita recursión RLS)
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS boolean
@@ -20,6 +64,8 @@ AS $$
       AND role = 'admin'
   );
 $$;
+
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 2. ACTIVAR RLS EN TODAS LAS TABLAS

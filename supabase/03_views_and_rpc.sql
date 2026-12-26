@@ -416,3 +416,20 @@ BEGIN
   RETURN v_log;
 END;
 $$;
+
+-- ----------------------------------------------------------------------------
+-- 7. PERMISOS (GRANTS) SOBRE VISTAS Y FUNCIONES RPC
+-- ----------------------------------------------------------------------------
+GRANT SELECT ON
+  public.v_customer_project_tracking,
+  public.v_admin_dashboard_kpis,
+  public.v_admin_production_board,
+  public.v_admin_monthly_metrics,
+  public.v_admin_category_performance
+TO authenticated;
+
+GRANT EXECUTE ON FUNCTION
+  public.admin_advance_project_stage(uuid, public.production_stage, integer, text, text, text, boolean, integer),
+  public.admin_start_work_session(uuid, text),
+  public.admin_stop_work_session(uuid, text)
+TO authenticated;
