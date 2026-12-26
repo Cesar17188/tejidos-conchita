@@ -1,0 +1,47 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+
+export const authGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  await auth.waitUntilReady();
+
+  // Si Supabase aún no está configurado, permitimos entrar para ver el modo vista previa / configuración
+  if (!auth.isConfigured) {
+    return true;
+  }
+
+  if (auth.isAuthenticated()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/acceso'], {
+    queryParams: { returnUrl: state.url },
+  });
+};
+
+export const adminGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  await auth.waitUntilReady();
+
+  // Permite previsualizar la UI del dashboard en modo local antes de colocar credenciales
+  if (!auth.isConfigured) {
+    return true;
+  }
+
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/acceso'], {
+      queryParams: { returnUrl: state.url },
+    });
+  }
+
+  if (auth.isAdmin()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/perfil']);
+};

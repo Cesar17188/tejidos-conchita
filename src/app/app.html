@@ -1,23 +1,13 @@
-<div class="min-h-screen bg-vanilla text-on-surface wool-grain relative overflow-x-hidden">
+<div class="min-h-screen bg-vanilla text-on-surface wool-grain relative overflow-x-hidden flex flex-col">
   <!-- Floating Mobile-First Toast Notification -->
   <app-toast />
 
   <!-- Sticky Header & Mobile Drawer -->
   <app-header />
 
-  <!-- Main Editorial Content -->
-  <main>
-    <!-- Asymmetric Editorial Lookbook Hero -->
-    <app-hero />
-
-    <!-- Interactive Knitwear Catalog (Monederos, Bufandas, Guantes, Gorros, Chales) -->
-    <app-catalog />
-
-    <!-- Bespoke Custom Knitwear Atelier (Prendas Tejidas a Medida) -->
-    <app-bespoke-atelier />
-
-    <!-- Craft Heritage & Wool Care Rituals -->
-    <app-heritage />
+  <!-- Main Routed Content (Tienda / Acceso / Perfil / Dashboard Admin) -->
+  <main class="flex-1">
+    <router-outlet />
   </main>
 
   <!-- Editorial Footer & Mobile Quick-Access Bottom Bar -->

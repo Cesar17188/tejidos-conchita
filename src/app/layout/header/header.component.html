@@ -8,9 +8,13 @@
       </p>
     </div>
     <div class="hidden md:flex items-center gap-5 typo-body-sm text-muted-border">
-      <span>Empaque con lavanda seca</span>
+      <span>Sigue el tejido de tu prenda en vivo</span>
       <span class="text-lavender">•</span>
-      <a href="#taller-medida" class="underline decoration-dashed decoration-lilac hover:text-white">
+      <a
+        routerLink="/"
+        fragment="taller-medida"
+        class="underline decoration-dashed decoration-lilac hover:text-white"
+      >
         Encargos tejidos a medida
       </a>
     </div>
@@ -39,7 +43,7 @@
         }
       </button>
 
-      <a href="#" class="flex items-center gap-2.5 sm:gap-3.5 group">
+      <a routerLink="/" class="flex items-center gap-2.5 sm:gap-3.5 group">
         <div
           class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-cream border border-lilac flex items-center justify-center shadow-wool-sm group-hover:border-lavender transition-colors shrink-0"
         >
@@ -61,59 +65,79 @@
     </div>
 
     <!-- Center Navigation (Desktop lg+) -->
-    <nav class="hidden lg:flex items-center gap-6 xl:gap-7 typo-label-lg text-on-surface-variant">
-      <a
-        href="#coleccion"
+    <nav class="hidden lg:flex items-center gap-5 xl:gap-6 typo-label-lg text-on-surface-variant">
+      <button
+        type="button"
         (click)="navigateCategory('todos')"
-        class="hover:text-aubergine transition-colors py-1"
+        class="hover:text-aubergine transition-colors py-1 cursor-pointer"
       >
         Colección
-      </a>
-      <a
-        href="#coleccion"
+      </button>
+      <button
+        type="button"
         (click)="navigateCategory('monederos')"
-        class="hover:text-aubergine transition-colors py-1"
+        class="hover:text-aubergine transition-colors py-1 cursor-pointer"
       >
         Monederos
-      </a>
-      <a
-        href="#coleccion"
+      </button>
+      <button
+        type="button"
         (click)="navigateCategory('bufandas')"
-        class="hover:text-aubergine transition-colors py-1"
+        class="hover:text-aubergine transition-colors py-1 cursor-pointer"
       >
         Bufandas
-      </a>
-      <a
-        href="#coleccion"
+      </button>
+      <button
+        type="button"
         (click)="navigateCategory('guantes')"
-        class="hover:text-aubergine transition-colors py-1"
+        class="hover:text-aubergine transition-colors py-1 cursor-pointer"
       >
         Guantes
-      </a>
+      </button>
       <a
-        href="#coleccion"
-        (click)="navigateCategory('gorros')"
-        class="hover:text-aubergine transition-colors py-1"
-      >
-        Gorros
-      </a>
-      <a
-        href="#taller-medida"
-        class="px-3.5 py-1.5 rounded-full bg-cream border border-lilac text-aubergine hover:bg-primary-fixed transition-colors flex items-center gap-1.5"
+        routerLink="/"
+        fragment="taller-medida"
+        class="px-3 py-1.5 rounded-full bg-cream border border-lilac text-aubergine hover:bg-primary-fixed transition-colors flex items-center gap-1.5"
       >
         <span class="w-2 h-2 rounded-full bg-lavender"></span>
-        Prendas a Medida
-      </a>
-      <a href="#herencia" class="hover:text-aubergine transition-colors py-1">
-        El Taller
-      </a>
-    </nav>
-
-    <!-- Right Actions: Bespoke CTA + Cart Button -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <a href="#taller-medida" class="hidden md:inline-flex btn-secondary py-2! px-3.5! text-xs sm:text-sm">
         A Medida
       </a>
+      <a
+        routerLink="/perfil"
+        routerLinkActive="text-aubergine underline decoration-dashed decoration-lavender"
+        class="hover:text-aubergine transition-colors py-1"
+      >
+        Mi Perfil
+      </a>
+      @if (auth.isAdmin() || !auth.isConfigured) {
+        <a
+          routerLink="/admin"
+          routerLinkActive="bg-aubergine! text-white! border-aubergine!"
+          class="px-3 py-1 rounded-full bg-vanilla border border-lilac text-aubergine hover:bg-cream transition-colors text-xs"
+        >
+          Admin
+        </a>
+      }
+    </nav>
+
+    <!-- Right Actions: Auth/Profile + Cart Button -->
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/perfil"
+          class="hidden sm:inline-flex btn-secondary py-2! px-3! text-xs"
+        >
+          {{ auth.profile()?.full_name || 'Mi Perfil' }}
+        </a>
+      } @else {
+        <a
+          routerLink="/acceso"
+          class="hidden sm:inline-flex btn-secondary py-2! px-3.5! text-xs sm:text-sm"
+        >
+          Acceder
+        </a>
+      }
+
       <button
         type="button"
         (click)="store.cartOpen.set(true)"
@@ -147,10 +171,10 @@
 
       <div class="grid grid-cols-2 gap-2.5">
         @for (cat of store.categories; track cat.id) {
-          <a
-            href="#coleccion"
+          <button
+            type="button"
             (click)="navigateCategory(cat.id)"
-            class="p-3 rounded-xl border text-left transition-all flex items-center justify-between"
+            class="p-3 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer"
             [class]="
               store.activeCategory() === cat.id
                 ? 'bg-aubergine text-white border-aubergine'
@@ -159,25 +183,45 @@
           >
             <span class="typo-label-lg text-xs!">{{ cat.shortLabel }}</span>
             <span class="text-[11px] opacity-80">({{ cat.count }})</span>
-          </a>
+          </button>
         }
       </div>
 
-      <div class="pt-3 border-t border-muted-border flex flex-col gap-2.5">
+      <div class="pt-3 border-t border-muted-border grid grid-cols-1 gap-2.5">
         <a
-          href="#taller-medida"
+          routerLink="/"
+          fragment="taller-medida"
           (click)="store.mobileMenuOpen.set(false)"
           class="btn-primary w-full justify-center"
         >
           Diseñar Prenda a Medida
         </a>
-        <a
-          href="#herencia"
-          (click)="store.mobileMenuOpen.set(false)"
-          class="btn-secondary w-full justify-center"
-        >
-          Conocer el Taller de Conchita
-        </a>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a
+            routerLink="/perfil"
+            (click)="store.mobileMenuOpen.set(false)"
+            class="btn-secondary w-full justify-center text-xs"
+          >
+            Mi Perfil &amp; Pedidos
+          </a>
+          @if (auth.isAdmin() || !auth.isConfigured) {
+            <a
+              routerLink="/admin"
+              (click)="store.mobileMenuOpen.set(false)"
+              class="btn-secondary w-full justify-center text-xs"
+            >
+              Dashboard Admin
+            </a>
+          } @else {
+            <a
+              routerLink="/acceso"
+              (click)="store.mobileMenuOpen.set(false)"
+              class="btn-secondary w-full justify-center text-xs"
+            >
+              Iniciar Sesión
+            </a>
+          }
+        </div>
       </div>
     </div>
   }

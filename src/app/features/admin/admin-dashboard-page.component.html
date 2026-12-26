@@ -1,0 +1,597 @@
+<section class="py-8 sm:py-12 xl:py-16">
+  <div class="editorial-container space-y-8">
+    <!-- Admin Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="artisan-badge bg-aubergine! text-white! border-aubergine!">
+            Panel Exclusivo Administrador
+          </span>
+          <span class="artisan-badge">Control de Taller &amp; Finanzas</span>
+        </div>
+        <h1 class="typo-headline-lg text-aubergine">
+          Dashboard de Tejidos Conchita
+        </h1>
+        <p class="typo-body-md text-on-surface-variant mt-1">
+          Supervisa dinero ingresado, proyectos en cola, piezas en tejido, productos terminados y
+          horas trabajadas en tiempo real.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          (click)="loadDashboard()"
+          class="btn-secondary py-2! px-3.5! text-xs sm:text-sm"
+        >
+          ↻ Actualizar Métricas
+        </button>
+        <a routerLink="/" class="btn-primary py-2! px-3.5! text-xs sm:text-sm">
+          Ver Tienda Pública
+        </a>
+      </div>
+    </div>
+
+    @if (!auth.isConfigured) {
+      <div class="p-4 rounded-2xl bg-cream border border-lilac text-sm text-aubergine">
+        <span class="typo-label-md text-secondary block mb-0.5">Modo Vista Previa Local</span>
+        <p class="typo-body-sm text-on-surface-variant">
+          Mostrando métricas simuladas del taller. Agrega tus llaves en
+          <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded-sm">src/environments/environment.development.ts</code>
+          y asigna <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded-sm">role = 'admin'</code>
+          a tu perfil en Supabase para operar en producción.
+        </p>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="bg-white border border-muted-border rounded-3xl p-12 text-center">
+        <p class="typo-body-md text-on-surface-variant">Cargando métricas del taller...</p>
+      </div>
+    } @else if (error()) {
+      <div class="bg-white border border-error/30 rounded-3xl p-6 text-error typo-body-sm">
+        {{ error() }}
+      </div>
+    } @else if (kpis(); as stat) {
+      <!-- KPI GRID (Mobile-First: 2 cols -> 3 cols md -> 6 cols xl) -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
+        <div class="bg-aubergine text-cream rounded-2xl p-4 sm:p-5 border border-lilac/30 shadow-wool">
+          <span class="typo-label-md text-lilac block">Dinero Ingresado</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-white mt-1 block">
+            S/ {{ stat.total_revenue_received | number: '1.0-0' }}
+          </span>
+          <span class="text-xs text-primary-fixed mt-1 block">
+            Mes actual: S/ {{ stat.revenue_current_month | number: '1.0-0' }}
+          </span>
+        </div>
+
+        <div class="bg-white border border-muted-border rounded-2xl p-4 sm:p-5 shadow-wool-sm">
+          <span class="typo-label-md text-secondary block">Por Cobrar</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-aubergine mt-1 block">
+            S/ {{ stat.pending_revenue | number: '1.0-0' }}
+          </span>
+          <span class="text-xs text-outline mt-1 block">
+            {{ stat.total_active_orders }} pedidos activos
+          </span>
+        </div>
+
+        <div class="bg-cream border border-muted-border rounded-2xl p-4 sm:p-5 shadow-wool-sm">
+          <span class="typo-label-md text-secondary block">En Cola</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-aubergine mt-1 block">
+            {{ stat.projects_queued_count }}
+          </span>
+          <span class="text-xs text-on-surface-variant mt-1 block">
+            Por iniciar en taller
+          </span>
+        </div>
+
+        <div class="bg-cream border border-lilac rounded-2xl p-4 sm:p-5 shadow-wool-sm">
+          <span class="typo-label-md text-secondary block">Trabajándose</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-aubergine mt-1 block">
+            {{ stat.projects_in_progress_count }}
+          </span>
+          <span class="text-xs text-on-surface-variant mt-1 block">
+            En agujas ahora
+          </span>
+        </div>
+
+        <div class="bg-white border border-muted-border rounded-2xl p-4 sm:p-5 shadow-wool-sm">
+          <span class="typo-label-md text-secondary block">Terminados</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-aubergine mt-1 block">
+            {{ stat.projects_completed_count }}
+          </span>
+          <span class="text-xs text-outline mt-1 block">
+            Prom. {{ stat.avg_hours_per_completed_project }}h / pieza
+          </span>
+        </div>
+
+        <div class="bg-white border border-muted-border rounded-2xl p-4 sm:p-5 shadow-wool-sm">
+          <span class="typo-label-md text-secondary block">Tiempo Trabajado</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-aubergine mt-1 block">
+            {{ stat.total_hours_worked }}h
+          </span>
+          <span class="text-xs text-outline mt-1 block">
+            Mes: {{ stat.hours_worked_current_month }}h · Cola: {{ stat.backlog_estimated_hours }}h
+          </span>
+        </div>
+      </div>
+
+      <!-- ANALYTICS SECTION: Monthly Revenue & Hours + Category Breakdown -->
+      <div class="editorial-grid">
+        <!-- Monthly Chart (8 cols desktop) -->
+        <div class="col-span-4 md:col-span-8 xl:col-span-8 bg-white border border-muted-border rounded-3xl p-5 sm:p-6 shadow-wool">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <span class="typo-label-md text-secondary block">Evolución Mensual</span>
+              <h2 class="typo-headline-sm text-aubergine">Ingresos Recibidos &amp; Horas de Tejido</h2>
+            </div>
+            <span class="artisan-badge">Últimos meses</span>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 items-end min-h-52 pt-4">
+            @for (m of monthly().slice(-6); track m.month_key) {
+              <div class="flex flex-col items-center gap-2">
+                <span class="text-xs font-semibold text-aubergine">
+                  S/ {{ m.revenue_received | number: '1.0-0' }}
+                </span>
+                <div class="w-full h-36 bg-cream rounded-xl border border-muted-border flex items-end p-1.5">
+                  <div
+                    class="w-full bg-linear-to-t from-aubergine to-lavender rounded-lg transition-all duration-500"
+                    [style.height.%]="(m.revenue_received / maxMonthlyRevenue()) * 100"
+                    [style.minHeight.px]="m.revenue_received > 0 ? 12 : 4"
+                  ></div>
+                </div>
+                <div class="text-center">
+                  <span class="block text-xs font-semibold text-on-surface">{{ m.month_label }}</span>
+                  <span class="block text-[11px] text-outline">
+                    {{ m.hours_worked }}h · {{ m.products_completed }} fin.
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Category Performance (4 cols desktop) -->
+        <div class="col-span-4 md:col-span-8 xl:col-span-4 bg-cream border border-muted-border rounded-3xl p-5 sm:p-6 shadow-wool">
+          <span class="typo-label-md text-secondary block">Desempeño por Línea</span>
+          <h2 class="typo-headline-sm text-aubergine mb-4">Ingresos por Categoría</h2>
+
+          <div class="space-y-3">
+            @for (cat of categories(); track cat.category_label + cat.is_bespoke) {
+              <div class="p-3.5 rounded-2xl bg-white border border-muted-border">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-semibold text-sm text-aubergine">
+                    {{ cat.category_label }}
+                  </span>
+                  <span class="typo-title-md text-sm! text-aubergine">
+                    S/ {{ cat.total_billed | number: '1.0-0' }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-on-surface-variant">
+                  <span>{{ cat.completed_projects }}/{{ cat.total_projects }} terminados</span>
+                  <span>{{ cat.total_hours_worked }}h trabajadas</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTION BOARD: En Cola, Trabajándose y Terminados -->
+      <div class="bg-white border border-muted-border rounded-3xl p-5 sm:p-7 shadow-wool space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="typo-label-md text-secondary block">Cola de Producción del Taller</span>
+            <h2 class="typo-headline-md text-aubergine">Gestión de Proyectos</h2>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <!-- Status Filter Tabs -->
+            <div class="flex overflow-x-auto no-scrollbar gap-1.5">
+              <button
+                type="button"
+                (click)="activeColumn.set('all')"
+                class="px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer shrink-0 transition-all"
+                [class]="
+                  activeColumn() === 'all'
+                    ? 'bg-aubergine text-white'
+                    : 'bg-cream text-aubergine border border-lilac'
+                "
+              >
+                Todos ({{ board().length }})
+              </button>
+              <button
+                type="button"
+                (click)="activeColumn.set('queued')"
+                class="px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer shrink-0 transition-all"
+                [class]="
+                  activeColumn() === 'queued'
+                    ? 'bg-aubergine text-white'
+                    : 'bg-cream text-aubergine border border-lilac'
+                "
+              >
+                En Cola ({{ stat.projects_queued_count }})
+              </button>
+              <button
+                type="button"
+                (click)="activeColumn.set('in_progress')"
+                class="px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer shrink-0 transition-all"
+                [class]="
+                  activeColumn() === 'in_progress'
+                    ? 'bg-aubergine text-white'
+                    : 'bg-cream text-aubergine border border-lilac'
+                "
+              >
+                Trabajándose ({{ stat.projects_in_progress_count }})
+              </button>
+              <button
+                type="button"
+                (click)="activeColumn.set('completed')"
+                class="px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer shrink-0 transition-all"
+                [class]="
+                  activeColumn() === 'completed'
+                    ? 'bg-aubergine text-white'
+                    : 'bg-cream text-aubergine border border-lilac'
+                "
+              >
+                Terminados ({{ stat.projects_completed_count }})
+              </button>
+            </div>
+
+            <input
+              type="text"
+              [ngModel]="searchBoard()"
+              (ngModelChange)="searchBoard.set($event)"
+              placeholder="Buscar cliente, código..."
+              class="input-artisan py-2! sm:w-56!"
+            />
+          </div>
+        </div>
+
+        <!-- Project Cards List (Mobile-First responsive) -->
+        <div class="space-y-4">
+          @for (project of filteredBoard(); track project.project_id) {
+            <div class="p-4 sm:p-5 rounded-2xl bg-vanilla border border-muted-border space-y-4">
+              <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <!-- Left Details -->
+                <div class="space-y-1.5 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="artisan-badge">{{ project.project_code }}</span>
+                    <span class="artisan-badge bg-white!">{{ project.order_number }}</span>
+                    @if (project.is_bespoke) {
+                      <span class="artisan-badge bg-aubergine! text-white! border-aubergine!">
+                        A Medida
+                      </span>
+                    }
+                    @if (project.priority === 'urgent') {
+                      <span class="artisan-badge bg-error! text-white! border-error!">
+                        Urgente
+                      </span>
+                    }
+                    <span
+                      class="artisan-badge"
+                      [class]="
+                        project.payment_status === 'paid'
+                          ? 'bg-cream! text-aubergine!'
+                          : 'bg-white! text-secondary!'
+                      "
+                    >
+                      Pago: {{ project.payment_status }}
+                    </span>
+                  </div>
+
+                  <h3 class="typo-headline-sm text-aubergine">{{ project.title }}</h3>
+
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant">
+                    <span>
+                      <strong class="text-aubergine">Cliente:</strong> {{ project.customer_name }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <span
+                        class="w-3 h-3 rounded-full border border-black/15"
+                        [style.backgroundColor]="project.primary_swatch_hex"
+                      ></span>
+                      {{ project.primary_swatch_name }}
+                    </span>
+                    <span>{{ project.size_label }}</span>
+                    <span><strong class="text-aubergine">Valor:</strong> S/ {{ project.item_value }}</span>
+                  </div>
+
+                  @if (project.client_notes) {
+                    <p class="text-xs text-on-surface-variant bg-white px-3 py-2 rounded-lg border border-muted-border mt-2">
+                      <strong>Nota del cliente:</strong> {{ project.client_notes }}
+                    </p>
+                  }
+                </div>
+
+                <!-- Right Metrics & Action Buttons -->
+                <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0">
+                  <div class="flex items-center gap-4 text-xs">
+                    <div>
+                      <span class="block text-outline uppercase text-[10px]">Etapa</span>
+                      <span class="font-semibold text-secondary">{{ stageLabel(project.stage) }}</span>
+                    </div>
+                    <div>
+                      <span class="block text-outline uppercase text-[10px]">Tiempo</span>
+                      <span class="font-semibold text-aubergine">
+                        {{ project.actual_hours_worked }}h / {{ project.estimated_hours }}h est.
+                      </span>
+                    </div>
+                    <div>
+                      <span class="block text-outline uppercase text-[10px]">Avance</span>
+                      <span class="font-serif text-base font-semibold text-aubergine">
+                        {{ project.progress_percent }}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    @if (project.stage !== 'completed') {
+                      <button
+                        type="button"
+                        (click)="toggleWorkTimer(project)"
+                        class="btn-secondary py-2! px-3! text-xs"
+                        [class.bg-error!]="!!getActiveLogForProject(project.project_id)"
+                        [class.text-white!]="!!getActiveLogForProject(project.project_id)"
+                        [class.border-error!]="!!getActiveLogForProject(project.project_id)"
+                      >
+                        {{
+                          getActiveLogForProject(project.project_id)
+                            ? '⏹ Detener Tiempo'
+                            : '▶ Iniciar Tiempo'
+                        }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      (click)="openPaymentModal(project)"
+                      class="btn-secondary py-2! px-3! text-xs"
+                    >
+                      + Pago
+                    </button>
+                    <button
+                      type="button"
+                      (click)="openStageModal(project)"
+                      class="btn-primary py-2! px-3.5! text-xs"
+                    >
+                      Actualizar Avance
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-muted-border">
+                <div
+                  class="h-full bg-linear-to-r from-aubergine to-lavender rounded-full"
+                  [style.width.%]="project.progress_percent"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- MODAL: AVANZAR ETAPA Y PUBLICAR AVANCE CON FOTO -->
+  @if (editingProject(); as proj) {
+    <div
+      class="fixed inset-0 z-50 bg-primary/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+      (click)="editingProject.set(null)"
+    >
+      <div
+        class="bg-white border border-muted-border rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-wool-lg space-y-4"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-center justify-between pb-3 border-b border-muted-border">
+          <div>
+            <span class="typo-label-md text-secondary">{{ proj.project_code }}</span>
+            <h3 class="typo-headline-sm text-aubergine">Publicar Avance del Taller</h3>
+          </div>
+          <button
+            type="button"
+            (click)="editingProject.set(null)"
+            class="w-9 h-9 rounded-full bg-cream border border-lilac text-aubergine cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">Nueva Etapa</label>
+            <select
+              [ngModel]="modalStage()"
+              (ngModelChange)="onStageChange($event)"
+              class="input-artisan"
+            >
+              @for (opt of stageOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block typo-label-md text-aubergine mb-1">
+                Progreso ({{ modalProgress() }}%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                [ngModel]="modalProgress()"
+                (ngModelChange)="modalProgress.set($event)"
+                class="input-artisan"
+              />
+            </div>
+            <div>
+              <label class="block typo-label-md text-aubergine mb-1">
+                Minutos Trabajados
+              </label>
+              <input
+                type="number"
+                min="0"
+                [ngModel]="modalMinutes()"
+                (ngModelChange)="modalMinutes.set($event)"
+                class="input-artisan"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">Título del Hito</label>
+            <input
+              type="text"
+              [ngModel]="modalTitle()"
+              (ngModelChange)="modalTitle.set($event)"
+              placeholder="Ej. Trenza del cuerpo terminada al 60%"
+              class="input-artisan"
+            />
+          </div>
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">Mensaje para el Cliente</label>
+            <textarea
+              rows="3"
+              [ngModel]="modalMessage()"
+              (ngModelChange)="modalMessage.set($event)"
+              placeholder="Cuéntale al cliente cómo va quedando su prenda..."
+              class="input-artisan"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">
+              Fotografía de Avance (Supabase Storage)
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onPhotoSelected($event)"
+              class="input-artisan py-2! text-xs"
+            />
+            @if (uploadingPhoto()) {
+              <p class="text-xs text-secondary mt-1">Subiendo foto...</p>
+            }
+            @if (modalPhotoUrl()) {
+              <img
+                [src]="modalPhotoUrl()"
+                alt="Vista previa de avance"
+                class="mt-2 w-full h-36 object-cover rounded-xl border border-muted-border"
+              />
+            }
+          </div>
+
+          <button
+            type="button"
+            (click)="modalVisibleToCustomer.set(!modalVisibleToCustomer())"
+            class="w-full flex items-center gap-2.5 p-3 rounded-xl bg-cream border border-muted-border cursor-pointer text-left"
+          >
+            <span
+              class="w-5 h-5 rounded-md flex items-center justify-center border shrink-0"
+              [class]="
+                modalVisibleToCustomer()
+                  ? 'bg-aubergine border-aubergine text-white'
+                  : 'bg-white border-lilac'
+              "
+            >
+              @if (modalVisibleToCustomer()) {
+                ✓
+              }
+            </span>
+            <span class="text-xs font-medium text-aubergine">
+              Mostrar esta actualización y foto en el perfil del cliente
+            </span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          [disabled]="savingStage()"
+          (click)="saveStageUpdate()"
+          class="btn-primary w-full py-3.5!"
+        >
+          {{ savingStage() ? 'Guardando...' : 'Guardar Avance en el Taller' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: REGISTRAR PAGO INGRESADO -->
+  @if (paymentProject(); as payProj) {
+    <div
+      class="fixed inset-0 z-50 bg-primary/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+      (click)="paymentProject.set(null)"
+    >
+      <div
+        class="bg-white border border-muted-border rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-7 shadow-wool-lg space-y-4"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-center justify-between pb-3 border-b border-muted-border">
+          <div>
+            <span class="typo-label-md text-secondary">{{ payProj.order_number }}</span>
+            <h3 class="typo-headline-sm text-aubergine">Registrar Dinero Ingresado</h3>
+          </div>
+          <button
+            type="button"
+            (click)="paymentProject.set(null)"
+            class="w-9 h-9 rounded-full bg-cream border border-lilac text-aubergine cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">Monto Recibido (S/)</label>
+            <input
+              type="number"
+              min="1"
+              [ngModel]="paymentAmount()"
+              (ngModelChange)="paymentAmount.set($event)"
+              class="input-artisan"
+            />
+          </div>
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">Método de Pago</label>
+            <select
+              [ngModel]="paymentMethod()"
+              (ngModelChange)="paymentMethod.set($event)"
+              class="input-artisan"
+            >
+              <option value="yape">Yape</option>
+              <option value="plin">Plin</option>
+              <option value="bank_transfer">Transferencia Bancaria</option>
+              <option value="card">Tarjeta</option>
+              <option value="cash">Efectivo en Taller</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1">N° de Operación (Opcional)</label>
+            <input
+              type="text"
+              [ngModel]="paymentReference()"
+              (ngModelChange)="paymentReference.set($event)"
+              placeholder="Ej. YP-984512"
+              class="input-artisan"
+            />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          [disabled]="savingPayment()"
+          (click)="savePayment()"
+          class="btn-primary w-full py-3.5!"
+        >
+          {{ savingPayment() ? 'Registrando...' : 'Confirmar Ingreso de S/ ' + paymentAmount() }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

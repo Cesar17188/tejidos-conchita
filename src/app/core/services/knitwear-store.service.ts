@@ -1,4 +1,5 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   BESPOKE_FIBERS,
   BESPOKE_GARMENTS,
@@ -15,11 +16,19 @@ import {
   ProductCategory,
   YarnSwatch,
 } from '../../models/knitwear.model';
+import { AuthService } from './auth.service';
+import { SupabaseService } from './supabase.service';
+import { WorkshopApiService } from './workshop-api.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class KnitwearStoreService {
+  private readonly supabase = inject(SupabaseService);
+  private readonly auth = inject(AuthService);
+  private readonly workshopApi = inject(WorkshopApiService);
+  private readonly router = inject(Router);
+
   readonly products = KNIT_PRODUCTS;
   readonly botanicalSwatches = BOTANICAL_SWATCHES;
   readonly bespokeGarments = BESPOKE_GARMENTS;
@@ -127,7 +136,10 @@ export class KnitwearStoreService {
   // Shopping Cart & Toast
   readonly cartOpen = signal<boolean>(false);
   readonly giftWrapOrder = signal<boolean>(true);
+  readonly checkoutLoading = signal<boolean>(false);
   readonly checkoutCompleted = signal<boolean>(false);
+  readonly lastOrderNumber = signal<string | null>(null);
+  readonly checkoutError = signal<string | null>(null);
   readonly toastMessage = signal<string | null>(null);
 
   readonly cartItems = signal<CartItem[]>([
@@ -142,6 +154,9 @@ export class KnitwearStoreService {
       quantity: 1,
       isBespoke: false,
       image: KNIT_PRODUCTS[0].imageMain,
+      productId: KNIT_PRODUCTS[0].id,
+      primarySwatchId: 'aubergine',
+      estimatedHours: KNIT_PRODUCTS[0].knittingHours,
     },
   ]);
 
@@ -300,6 +315,9 @@ export class KnitwearStoreService {
           quantity: 1,
           isBespoke: false,
           image: product.imageMain,
+          productId: product.id,
+          primarySwatchId: swatch.id,
+          estimatedHours: product.knittingHours,
         },
       ];
     });
@@ -344,6 +362,29 @@ export class KnitwearStoreService {
       bespokeDetails: details,
       image:
         'https://images.unsplash.com/photo-1584992236310-6edddc08a227?auto=format&fit=crop&w=900&q=85',
+      bespokeGarmentId: garment.id,
+      bespokeFiberId: fiber.id,
+      bespokeStitchId: stitch.id,
+      primarySwatchId: primary.id,
+      secondarySwatchId: secondary?.id,
+      secondarySwatchName: secondary?.name,
+      fitType: this.bespokeFitType(),
+      measurements:
+        this.bespokeFitType() === 'medidas'
+          ? {
+              chest_cm: this.customChestCm(),
+              length_cm: this.customLengthCm(),
+              sleeve_cm: this.customSleeveCm(),
+              head_or_hand_cm: this.customHeadOrHandCm(),
+            }
+          : {},
+      addons: {
+        olive_buttons: this.addonOliveButtons(),
+        embroidered_initials: this.addonEmbroideredInitials() ? this.addonInitialsText() : false,
+        lavender_bag: this.addonLavenderBag(),
+      },
+      clientNotes: this.customNotes().trim() || undefined,
+      estimatedHours: this.bespokeTotalHours(),
     };
 
     this.cartItems.update((items) => [newItem, ...items]);
@@ -365,14 +406,52 @@ export class KnitwearStoreService {
     this.cartItems.update((items) => items.filter((i) => i.id !== itemId));
   }
 
-  completeCheckout(): void {
+  async completeCheckout(): Promise<void> {
+    this.checkoutError.set(null);
+
+    if (this.supabase.isConfigured) {
+      if (!this.auth.isAuthenticated()) {
+        this.cartOpen.set(false);
+        this.showToast('Inicia sesión para confirmar tu pedido y seguir su tejido en tu perfil');
+        await this.router.navigate(['/acceso'], { queryParams: { returnUrl: '/perfil' } });
+        return;
+      }
+
+      this.checkoutLoading.set(true);
+      const { orderNumber, error } = await this.workshopApi.createOrderFromCart({
+        items: this.cartItems(),
+        subtotal: this.cartSubtotal(),
+        giftWrapEnabled: this.giftWrapOrder(),
+        giftWrapFee: this.giftWrapOrder() ? 8 : 0,
+        totalAmount: this.cartTotal(),
+      });
+      this.checkoutLoading.set(false);
+
+      if (error) {
+        this.checkoutError.set(error);
+        return;
+      }
+
+      this.lastOrderNumber.set(orderNumber);
+      this.checkoutCompleted.set(true);
+      setTimeout(async () => {
+        this.cartItems.set([]);
+        this.checkoutCompleted.set(false);
+        this.cartOpen.set(false);
+        this.showToast(`Pedido ${orderNumber} ingresado a la cola del taller.`);
+        await this.router.navigate(['/perfil']);
+      }, 2400);
+      return;
+    }
+
+    // Modo local sin llaves de Supabase configuradas aún
     this.checkoutCompleted.set(true);
     setTimeout(() => {
       this.cartItems.set([]);
       this.checkoutCompleted.set(false);
       this.cartOpen.set(false);
-      this.showToast('¡Gracias! Doña Conchita ha recibido tu pedido en el taller.');
-    }, 3200);
+      this.showToast('¡Gracias! Doña Conchita ha recibido tu pedido (modo vista previa).');
+    }, 2400);
   }
 
   showToast(msg: string): void {
@@ -384,4 +463,3 @@ export class KnitwearStoreService {
     }, 3800);
   }
 }
-

@@ -1,0 +1,147 @@
+<section class="py-10 sm:py-16 xl:py-20">
+  <div class="editorial-container">
+    <div class="max-w-lg mx-auto">
+      <div class="text-center mb-6 sm:mb-8">
+        <span class="artisan-badge mb-3">Acceso al Taller</span>
+        <h1 class="typo-headline-lg text-aubergine">
+          {{ mode() === 'login' ? 'Inicia Sesión' : 'Crea tu Cuenta Personal' }}
+        </h1>
+        <p class="typo-body-md text-on-surface-variant mt-2">
+          Guarda tus medidas personalizadas y sigue paso a paso el tejido de tus prendas con fotos
+          desde el taller de Doña Conchita.
+        </p>
+      </div>
+
+      @if (!auth.isConfigured) {
+        <div class="mb-6 p-4 rounded-2xl bg-cream border border-lilac text-sm text-aubergine">
+          <p class="font-semibold mb-1">Configura tu conexión a Supabase</p>
+          <p class="typo-body-sm text-on-surface-variant">
+            Agrega tu <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded-sm">supabaseUrl</code> y
+            <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded-sm">supabaseAnonKey</code> en
+            <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded-sm">src/environments/environment.development.ts</code>
+            para activar el inicio de sesión real. Mientras tanto puedes explorar la vista previa en
+            <a routerLink="/perfil" class="underline text-secondary font-semibold">Mi Perfil</a> o
+            <a routerLink="/admin" class="underline text-secondary font-semibold">Dashboard Admin</a>.
+          </p>
+        </div>
+      }
+
+      <div class="bg-white border border-muted-border rounded-3xl p-5 sm:p-8 shadow-wool-lg">
+        <!-- Tabs Login / Registro -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-cream border border-muted-border mb-6">
+          <button
+            type="button"
+            (click)="switchMode('login')"
+            class="py-2.5 rounded-lg typo-label-lg transition-all cursor-pointer"
+            [class]="
+              mode() === 'login'
+                ? 'bg-aubergine text-white shadow-wool-sm'
+                : 'text-aubergine hover:bg-primary-fixed/40'
+            "
+          >
+            Iniciar Sesión
+          </button>
+          <button
+            type="button"
+            (click)="switchMode('register')"
+            class="py-2.5 rounded-lg typo-label-lg transition-all cursor-pointer"
+            [class]="
+              mode() === 'register'
+                ? 'bg-aubergine text-white shadow-wool-sm'
+                : 'text-aubergine hover:bg-primary-fixed/40'
+            "
+          >
+            Crear Cuenta
+          </button>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="space-y-4">
+          @if (mode() === 'register') {
+            <div>
+              <label class="block typo-label-md text-aubergine mb-1.5">Nombre Completo</label>
+              <input
+                type="text"
+                name="fullName"
+                [ngModel]="fullName()"
+                (ngModelChange)="fullName.set($event)"
+                placeholder="Ej. Valeria Mendoza"
+                required
+                class="input-artisan"
+              />
+            </div>
+
+            <div>
+              <label class="block typo-label-md text-aubergine mb-1.5">
+                WhatsApp / Teléfono (Opcional)
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                [ngModel]="phone()"
+                (ngModelChange)="phone.set($event)"
+                placeholder="Ej. +51 987 654 321"
+                class="input-artisan"
+              />
+            </div>
+          }
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1.5">Correo Electrónico</label>
+            <input
+              type="email"
+              name="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              placeholder="tu-correo@ejemplo.com"
+              required
+              class="input-artisan"
+            />
+          </div>
+
+          <div>
+            <label class="block typo-label-md text-aubergine mb-1.5">Contraseña</label>
+            <input
+              type="password"
+              name="password"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              placeholder="Mínimo 6 caracteres"
+              required
+              class="input-artisan"
+            />
+          </div>
+
+          @if (errorMessage()) {
+            <div class="p-3.5 rounded-xl bg-error/10 border border-error/30 text-error typo-body-sm">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          @if (successMessage()) {
+            <div class="p-3.5 rounded-xl bg-cream border border-lilac text-aubergine typo-body-sm">
+              {{ successMessage() }}
+            </div>
+          }
+
+          <button
+            type="submit"
+            [disabled]="auth.loading()"
+            class="btn-primary w-full py-3.5! mt-2 disabled:opacity-60"
+          >
+            @if (auth.loading()) {
+              <span>Procesando...</span>
+            } @else {
+              <span>{{ mode() === 'login' ? 'Entrar a mi Perfil' : 'Crear mi Cuenta' }}</span>
+            }
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-muted-border text-center">
+          <a routerLink="/" class="btn-tertiary text-xs">
+            ← Volver a la tienda de Tejidos Conchita
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,3 +1,5 @@
+import { SavedMeasurements } from './supabase.model';
+
 export type ProductCategory = 'todos' | 'monederos' | 'bufandas' | 'guantes' | 'gorros' | 'chales';
 
 export interface YarnSwatch {
@@ -74,5 +76,17 @@ export interface CartItem {
   isBespoke: boolean;
   bespokeDetails?: string;
   image: string;
+  // Metadata para persistir en Supabase order_items
+  productId?: string;
+  bespokeGarmentId?: string;
+  bespokeFiberId?: string;
+  bespokeStitchId?: string;
+  primarySwatchId?: string;
+  secondarySwatchId?: string;
+  secondarySwatchName?: string;
+  fitType?: 'talla' | 'medidas';
+  measurements?: SavedMeasurements;
+  addons?: Record<string, unknown>;
+  clientNotes?: string;
+  estimatedHours?: number;
 }
-
